@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Pradyumna Racing</title>
+  <style>
+    body {
+      margin: 0;
+      overflow: hidden;
+      background: #222;
+      color: white;
+      font-family: Arial;
+      text-align: center;
+    }
+    h1 { margin: 10px; }
+    canvas {
+      background: #555;
+      display: block;
+      margin: auto;
+      border: 3px solid white;
+    }
+  </style>
+</head>
+<body>
+
+<h1>🚘 Pradyumna Racing</h1>
+<canvas id="gameCanvas" width="400" height="600"></canvas>
+
+<script>
+const canvas = document.getElementById("gameCanvas");
+const ctx = canvas.getContext("2d");
+
+let car = { x: 180, y: 500, width: 40, height: 80, speed: 5 };
+let enemies = [];
+let score = 0;
+
+function spawnEnemy() {
+  let x = Math.random() * 360;
+  enemies.push({ x: x, y: -100, width: 40, height: 80 });
+}
+
+document.addEventListener("keydown", (e) => {
+  if (e.key === "ArrowLeft" && car.x > 0) car.x -= 25;
+  if (e.key === "ArrowRight" && car.x < canvas.width - car.width) car.x += 25;
+});
+
+function drawCar(x, y, color) {
+  ctx.fillStyle = color;
+  ctx.fillRect(x, y, 40, 80);
+}
+
+function gameLoop() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  drawCar(car.x, car.y, "red");
+
+  for (let i = 0; i < enemies.length; i++) {
+    let e = enemies[i];
+    e.y += 4;
+    drawCar(e.x, e.y, "black");
+
+    if (
+      car.x < e.x + e.width &&
+      car.x + car.width > e.x &&
+      car.y < e.y + e.height &&
+      car.y + car.height > e.y
+    ) {
+      alert("Game Over! Score: " + score);
+      location.reload();
+    }
+  }
+
+  score++;
+  ctx.fillStyle = "white";
+  ctx.fillText("Score: " + score, 10, 20);
+
+  requestAnimationFrame(gameLoop);
+}
+
+setInterval(spawnEnemy, 1000);
+gameLoop();
+</script>
+
+</body>
+</html>
